@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тренажер написания писем - ОГЭ/ЕГЭ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .variant-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        select {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 5px;
+            cursor: pointer;
+            outline: none;
+        }
+
+        .stats {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .stat-box {
+            background: #667eea;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .timer {
+            background: #e74c3c;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.8; }
+        }
+
+        .email-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .email-header {
+            background: #f5f5f5;
+            border-bottom: 1px solid #ddd;
+            padding: 20px;
+        }
+
+        .email-field {
+            margin-bottom: 10px;
+            display: flex;
+        }
+
+        .email-label {
+            font-weight: bold;
+            min-width: 60px;
+            color: #555;
+        }
+
+        .email-value {
+            color: #333;
+            flex: 1;
+        }
+
+        .subject {
+            font-size: 24px;
+            color: #333;
+            margin-top: 15px;
+            font-weight: bold;
+        }
+
+        .email-body {
+            padding: 30px;
+            background: #fff;
+            min-height: 200px;
+            font-size: 16px;
+            line-height: 1.6;
+            color: #333;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .email-body p {
+            margin-bottom: 15px;
+        }
+
+        .task-description {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 30px;
+            border-radius: 5px;
+        }
+
+        .task-description h3 {
+            color: #856404;
+            margin-bottom: 10px;
+        }
+
+        .task-description ul {
+            margin-left: 20px;
+            color: #856404;
+        }
+
+        .task-description li {
+            margin-bottom: 5px;
+        }
+
+        .answer-section {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .answer-label {
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #333;
+            display: block;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 300px;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 16px;
+            font-family: inherit;
+            resize: vertical;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        textarea:focus {
+            border-color: #667eea;
+        }
+
+        .word-count {
+            text-align: right;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #666;
+        }
+
+        .word-count.warning {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .word-count.success {
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 12px 30px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .checklist {
+            list-style: none;
+        }
+
+        .checklist li {
+            padding: 10px;
+            margin-bottom: 10px;
+            background: #f8f9fa;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .checklist li::before {
+            content: "☐";
+            font-size: 20px;
+            color: #667eea;
+        }
+
+        .checklist li.checked::before {
+            content: "☑";
+            color: #27ae60;
+        }
+
+        .close-modal {
+            margin-top: 20px;
+            float: right;
+        }
+
+        @media (max-width: 768px) {
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .stats {
+                justify-content: center;
+            }
+            
+            .email-field {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📧 Тренажер написания писем (ОГЭ/ЕГЭ)</h1>
+        
+        <div class="controls">
+            <div class="variant-selector">
+                <label for="variantSelect">Выберите вариант:</label>
+                <select id="variantSelect" onchange="loadVariant()">
+                    <!-- Options will be added by JavaScript -->
+                </select>
+            </div>
+            
+            <div class="stats">
+                <div class="stat-box timer" id="timer">00:00</div>
+                <div class="stat-box" id="wordCountStat">0 слов</div>
+            </div>
+            
+            <div class="buttons">
+                <button class="btn-primary" onclick="startTimer()">▶ Старт</button>
+                <button class="btn-warning" onclick="resetTimer()">↺ Сброс</button>
+                <button class="btn-success" onclick="checkLetter()">✓ Проверить</button>
+            </div>
+        </div>
+
+        <div class="email-container">
+            <div class="email-header">
+                <div class="email-field">
+                    <span class="email-label">From:</span>
+                    <span class="email-value" id="emailFrom"></span>
+                </div>
+                <div class="email-field">
+                    <span class="email-label">To:</span>
+                    <span class="email-value" id="emailTo"></span>
+                </div>
+                <div class="email-field">
+                    <span class="email-label">Subject:</span>
+                    <span class="email-value" id="emailSubject"></span>
+                </div>
+            </div>
+            
+            <div class="email-body" id="emailBody">
+                <!-- Email content will be inserted here -->
+            </div>
+            
+            <div class="task-description">
+                <h3>📝 Задание:</h3>
+                <p>Напишите ответное письмо объёмом <strong>90–110 слов</strong>, ответьте на <strong>три вопроса</strong>.</p>
+                <ul>
+                    <li>Оформите ответ в соответствии с правилами оформления письма</li>
+                    <li>Не пишите адрес и дату</li>
+                    <li>Поблагодарите за полученное письмо</li>
+                    <li>Напишите, что ждёте ответного письма</li>
+                </ul>
+            </div>
+            
+            <div class="answer-section">
+                <label class="answer-label">Ваш ответ:</label>
+                <textarea id="answerText" placeholder="Начните писать письмо здесь..." oninput="updateWordCount()"></textarea>
+                <div class="word-count" id="wordCountDisplay">
+                    Слов: <span id="currentWords">0</span> | 
+                    Минимум: 90 | 
+                    Норма: 90-110
+                </div>
+                <div class="buttons">
+                    <button class="btn-secondary" onclick="clearAnswer()">Очистить</button>
+                    <button class="btn-primary" onclick="saveAnswer()">Сохранить черновик</button>
+                    <button class="btn-success" onclick="showChecklist()">📋 Чек-лист проверки</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal for checklist -->
+    <div class="modal" id="checklistModal">
+        <div class="modal-content">
+            <div class="modal-header">Чек-лист проверки письма</div>
+            <ul class="checklist" id="checklistItems">
+                <li>Письмо содержит благодарность за полученное письмо</li>
+                <li>Дан ответ на первый вопрос отправителя</li>
+                <li>Дан ответ на второй вопрос отправителя</li>
+                <li>Дан ответ на третий вопрос отправителя</li>
+                <li>Объём письма: 90-110 слов</li>
+                <li>Есть заключительная фраза (ожидание ответа)</li>
+                <li>Правильное оформление (приветствие, прощание)</li>
+                <li>Отсутствуют адрес и дата</li>
+                <li>Соблюдены правила пунктуации и грамматики</li>
+                <li>Использованы связующие слова (linkers)</li>
+            </ul>
+            <button class="btn-primary close-modal" onclick="closeModal()">Закрыть</button>
+        </div>
+    </div>
+
+    <script>
+        const variants = [
+            {
+                from: "Ann@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Books",
+                body: `...Yesterday I started to read a new book. It is a historic novel. I hope I will like it.<br><br>
+...How many books do you read a year? What kinds of books do you like and why do you enjoy them?<br>
+What do you usually do at your Literature lessons at school?`
+            },
+            {
+                from: "Tom@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Sports",
+                body: `...I've just joined a new sports club. It's really exciting!<br><br>
+...What sports do you like? Do you play any sports? How often do you exercise?<br>
+What do you usually do at your PE lessons?`
+            },
+            {
+                from: "Sarah@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Music",
+                body: `...I've bought tickets to my favourite band's concert!<br><br>
+...What kind of music do you like? Do you play any musical instruments?<br>
+How often do you listen to music?`
+            },
+            {
+                from: "Mike@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Films",
+                body: `...Last weekend I watched a great action movie.<br><br>
+...What films do you enjoy watching? Do you prefer watching films at home or at the cinema?<br>
+Who is your favourite actor?`
+            },
+            {
+                from: "Emma@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Travel",
+                body: `...I'm planning a trip to Spain this summer.<br><br>
+...Have you ever been abroad? What country would you like to visit?<br>
+What places of interest do you want to see there?`
+            },
+            {
+                from: "Jack@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Food",
+                body: `...I've started cooking recently. It's fun!<br><br>
+...What's your favourite food? Do you like cooking?<br>
+What traditional Russian dishes do you know?`
+            },
+            {
+                from: "Lisa@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "School",
+                body: `...We have a new Maths teacher this year. She's very kind.<br><br>
+...What's your favourite subject? What subjects do you find difficult?<br>
+What time does your school day start?`
+            },
+            {
+                from: "David@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Hobbies",
+                body: `...I've taken up photography. It's really interesting!<br><br>
+...What do you like doing in your free time? Do you have any hobbies?<br>
+How much time do you spend on your hobbies?`
+            },
+            {
+                from: "Sophie@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Pets",
+                body: `...My parents have finally agreed to buy me a dog!<br><br>
+...Do you have a pet? What pet would you like to have?<br>
+Why do people keep pets?`
+            },
+            {
+                from: "Ben@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Weather",
+                body: `...The weather here is terrible - it's raining again!<br><br>
+...What's the weather like in your region now? What's your favourite season?<br>
+What do you like doing in winter/summer?`
+            },
+            {
+                from: "Kate@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Shopping",
+                body: `...I went shopping yesterday and bought a new dress.<br><br>
+...Do you like shopping? What shops do you usually go to?<br>
+Do you prefer shopping online or in real shops?`
+            },
+            {
+                from: "Alex@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Technology",
+                body: `...I've just got a new smartphone. It's amazing!<br><br>
+...Do you have a smartphone? How often do you use the Internet?<br>
+What do you use your phone for?`
+            },
+            {
+                from: "Rachel@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Holidays",
+                body: `...We're celebrating Christmas next week. I love this time!<br><br>
+...What's your favourite holiday? How do you usually celebrate your birthday?<br>
+What traditions does your family have?`
+            },
+            {
+                from: "Chris@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Friends",
+                body: `...I had a great party with my friends last Saturday.<br><br>
+...How many close friends do you have? What do you like doing with your friends?<br>
+Is it important to have many friends?`
+            },
+            {
+                from: "Amy@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Daily Routine",
+                body: `...I'm so tired because I have to get up very early.<br><br>
+...What time do you usually get up? How do you get to school?<br>
+What do you usually do in the evening?`
+            },
+            {
+                from: "Ryan@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Weekend",
+                body: `...I'm looking forward to the weekend. I'm going to the countryside.<br><br>
+...What do you usually do at weekends? Do you prefer active or passive weekends?<br>
+What did you do last weekend?`
+            },
+            {
+                from: "Megan@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Learning English",
+                body: `...I find English grammar really difficult.<br><br>
+...Why are you learning English? What do you find most difficult in English?<br>
+How do you practise English outside school?`
+            },
+            {
+                from: "Luke@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Healthy Lifestyle",
+                body: `...I've decided to eat more fruit and vegetables.<br><br>
+...Do you think you have a healthy lifestyle? What do you do to keep fit?<br>
+What advice would you give to someone who wants to be healthier?`
+            },
+            {
+                from: "Chloe@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Books and Reading",
+                body: `...I've just finished reading "Harry Potter". It's fantastic!<br><br>
+...Do you enjoy reading? What was the last book you read?<br>
+Do you think reading is important? Why?`
+            },
+            {
+                from: "Matt@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "TV Programmes",
+                body: `...I watched a great documentary about animals yesterday.<br><br>
+...Do you like watching TV? What programmes do you prefer?<br>
+How much time do you spend watching TV?`
+            },
+            {
+                from: "Olivia@mail.uk",
+                to: "Russian_friend@mail.ru",
+                subject: "Culture and Traditions",
+                body: `...I'm doing a project about different countries' traditions.<br><br>
+...What Russian traditions do you know? What national holidays do you celebrate?<br>
+What Russian customs would you tell a foreigner about?`
+            }
+        ];
+
+        let timerInterval;
+        let seconds = 0;
+        let isRunning = false;
+
+        // Initialize
+        window.onload = function() {
+            const select = document.getElementById('variantSelect');
+            variants.forEach((v, index) => {
+                const option = document.createElement('option');
+                option.value = index;
+                option.textContent = `Вариант ${index + 1} - ${v.subject}`;
+                select.appendChild(option);
+            });
+            loadVariant();
+        };
+
+        function loadVariant() {
+            const index = document.getElementById('variantSelect').value;
+            const variant = variants[index];
+            
+            document.getElementById('emailFrom').textContent = variant.from;
+            document.getElementById('emailTo').textContent = variant.to;
+            document.getElementById('emailSubject').textContent = variant.subject;
+            document.getElementById('emailBody').innerHTML = variant.body;
+            
+            // Clear answer when changing variant
+            clearAnswer();
+            resetTimer();
+        }
+
+        function updateWordCount() {
+            const text = document.getElementById('answerText').value;
+            const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+            
+            document.getElementById('currentWords').textContent = words;
+            document.getElementById('wordCountStat').textContent = words + ' слов';
+            
+            const display = document.getElementById('wordCountDisplay');
+            if (words < 90) {
+                display.className = 'word-count warning';
+            } else if (words >= 90 && words <= 110) {
+                display.className = 'word-count success';
+            } else {
+                display.className = 'word-count warning';
+            }
+        }
+
+        function startTimer() {
+            if (!isRunning) {
+                isRunning = true;
+                timerInterval = setInterval(() => {
+                    seconds++;
+                    const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+                    const secs = (seconds % 60).toString().padStart(2, '0');
+                    document.getElementById('timer').textContent = `${mins}:${secs}`;
+                }, 1000);
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            seconds = 0;
+            document.getElementById('timer').textContent = '00:00';
+        }
+
+        function clearAnswer() {
+            document.getElementById('answerText').value = '';
+            updateWordCount();
+        }
+
+        function saveAnswer() {
+            const text = document.getElementById('answerText').value;
+            const variant = document.getElementById('variantSelect').value;
+            localStorage.setItem(`letter_variant_${variant}`, text);
+            alert('Черновик сохранен!');
+        }
+
+        function loadSavedAnswer() {
+            const variant = document.getElementById('variantSelect').value;
+            const saved = localStorage.getItem(`letter_variant_${variant}`);
+            if (saved) {
+                document.getElementById('answerText').value = saved;
+                updateWordCount();
+            }
+        }
+
+        function checkLetter() {
+            const text = document.getElementById('answerText').value;
+            const words = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+            
+            let message = `📊 Результаты проверки:\n\n`;
+            message += `Количество слов: ${words}\n`;
+            
+            if (words < 90) {
+                message += `⚠️ Внимание: письмо слишком короткое (минимум 90 слов)\n`;
+                message += `Не хватает: ${90 - words} слов\n`;
+            } else if (words > 110) {
+                message += `⚠️ Внимание: письмо слишком длинное (максимум 110 слов)\n`;
+                message += `Превышение: ${words - 110} слов\n`;
+            } else {
+                message += `✅ Отлично! Объём соответствует требованиям\n`;
+            }
+            
+            // Check for required elements
+            const lowerText = text.toLowerCase();
+            if (lowerText.includes('thank') || lowerText.includes('thanks')) {
+                message += `✅ Есть благодарность\n`;
+            } else {
+                message += `⚠️ Добавьте благодарность за письмо\n`;
+            }
+            
+            if (lowerText.includes('write back') || lowerText.includes('hear from') || lowerText.includes('waiting')) {
+                message += `✅ Есть ожидание ответа\n`;
+            } else {
+                message += `⚠️ Добавьте фразу об ожидании ответа\n`;
+            }
+            
+            alert(message);
+        }
+
+        function showChecklist() {
+            document.getElementById('checklistModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('checklistModal').style.display = 'none';
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('checklistModal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+
+        // Auto-save every 30 seconds
+        setInterval(() => {
+            const text = document.getElementById('answerText').value;
+            if (text.length > 0) {
+                const variant = document.getElementById('variantSelect').value;
+                localStorage.setItem(`letter_variant_${variant}`, text);
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
